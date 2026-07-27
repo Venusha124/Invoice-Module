@@ -1,245 +1,169 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { initialInvoices, initialClients, initialCompanyProfile } from '../data/sampleData';
-import { isInvoiceOverdue } from '../types/invoice';
-
-const InvoiceContext = createContext(null);
+import React, { useState, useEffect } from 'react';
+import { InvoiceContext } from './invoiceContextDefinition';
+import { initialExportInvoice } from '../data/sampleData';
 
 export const InvoiceProvider = ({ children }) => {
-  // LocalStorage state initialization
-  const [invoices, setInvoices] = useState(() => {
-    const saved = localStorage.getItem('inv_module_invoices');
+  // Studio Module State: Default to 'All Reports Suite' so ALL REPORTS ARE VISIBLE IMMEDIATELY!
+  const [activeModule, setActiveModule] = useState('All Reports Suite');
+
+  // Invoice Data State
+  const [invoiceData, setInvoiceData] = useState(() => {
+    const saved = localStorage.getItem('taprovia_invoice_data');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { console.error(e); }
     }
-    return initialInvoices;
+    return initialExportInvoice;
   });
 
-  const [clients, setClients] = useState(() => {
-    const saved = localStorage.getItem('inv_module_clients');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { console.error(e); }
-    }
-    return initialClients;
-  });
-
-  const [companyProfile, setCompanyProfile] = useState(() => {
-    const saved = localStorage.getItem('inv_module_profile');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { console.error(e); }
-    }
-    return initialCompanyProfile;
-  });
-
-  // Dark/Light Theme state
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('inv_module_theme') || 'dark';
-  });
-
-  // Search & Filters state
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All'); // All, Paid, Pending, Overdue, Draft
-  const [dateSort, setDateSort] = useState('newest'); // newest, oldest, amount-high, amount-low
-
-  // Modal States
-  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
-  const [editingInvoice, setEditingInvoice] = useState(null);
-
-  const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
-  const [selectedInvoice, setSelectedInvoice] = useState(null);
-
-  const [isClientModalOpen, setIsClientModalOpen] = useState(false);
-  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-
-  // Toast Notification state
+  // Toast notification
   const [toast, setToast] = useState(null);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type, id: Date.now() });
-    setTimeout(() => {
-      setToast(null);
-    }, 3500);
+    setTimeout(() => setToast(null), 3000);
   };
 
-  // Sync state to LocalStorage
+  // Sync to localStorage
   useEffect(() => {
-    localStorage.setItem('inv_module_invoices', JSON.stringify(invoices));
-  }, [invoices]);
+    localStorage.setItem('taprovia_invoice_data', JSON.stringify(invoiceData));
+  }, [invoiceData]);
 
-  useEffect(() => {
-    localStorage.setItem('inv_module_clients', JSON.stringify(clients));
-  }, [clients]);
-
-  useEffect(() => {
-    localStorage.setItem('inv_module_profile', JSON.stringify(companyProfile));
-  }, [companyProfile]);
-
-  useEffect(() => {
-    localStorage.setItem('inv_module_theme', theme);
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  // Update company profile
+  const updateCompany = (field, value) => {
+    setInvoiceData((prev) => ({
+      ...prev,
+      company: { ...prev.company, [field]: value }
+    }));
   };
 
-  // Invoice CRUD Operations
-  const saveInvoice = (invoiceData) => {
-    if (editingInvoice) {
-      setInvoices((prev) =>
-        prev.map((inv) => (inv.id === invoiceData.id ? { ...invoiceData, updatedAt: new Date().toISOString() } : inv))
-      );
-      showToast(`Invoice ${invoiceData.id} updated successfully!`);
-    } else {
-      setInvoices((prev) => [invoiceData, ...prev]);
-      showToast(`Invoice ${invoiceData.id} created successfully!`);
-    }
-    setIsInvoiceModalOpen(false);
-    setEditingInvoice(null);
+  // Update metadata field
+  const updateInvoiceMeta = (field, value) => {
+    setInvoiceData((prev) => ({
+      ...prev,
+      meta: { ...prev.meta, [field]: value }
+    }));
   };
 
-  const deleteInvoice = (id) => {
-    setInvoices((prev) => prev.filter((inv) => inv.id !== id));
-    if (selectedInvoice?.id === id) {
-      setSelectedInvoice(null);
-      setIsPreviewModalOpen(false);
-    }
-    showToast(`Invoice ${id} deleted`, 'info');
+  const updatePackingMeta = (field, value) => {
+    setInvoiceData((prev) => ({
+      ...prev,
+      packingMeta: { ...prev.packingMeta, [field]: value }
+    }));
   };
 
-  const updateInvoiceStatus = (id, newStatus) => {
-    setInvoices((prev) =>
-      prev.map((inv) => {
-        if (inv.id === id) {
-          const updated = { ...inv, status: newStatus };
-          if (newStatus === 'Paid') {
-            updated.paidDate = new Date().toISOString().split('T')[0];
-          }
-          return updated;
-        }
-        return inv;
-      })
-    );
-
-    if (selectedInvoice?.id === id) {
-      setSelectedInvoice((prev) => ({
-        ...prev,
-        status: newStatus,
-        paidDate: newStatus === 'Paid' ? new Date().toISOString().split('T')[0] : prev?.paidDate,
-      }));
-    }
-
-    showToast(`Invoice status changed to ${newStatus}`);
-  };
-
-  const duplicateInvoice = (invoiceToDuplicate) => {
-    const newId = `INV-${new Date().getFullYear()}-${String(invoices.length + 1).padStart(3, '0')}`;
-    const duplicated = {
-      ...invoiceToDuplicate,
-      id: newId,
-      status: 'Draft',
-      issueDate: new Date().toISOString().split('T')[0],
-      dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-      createdAt: new Date().toISOString(),
+  // Line Items Handlers
+  const addLineItem = () => {
+    const newItem = {
+      id: Date.now().toString(),
+      description: 'NEW EXPORT SERVICE / CHARGE',
+      quantity: 1,
+      unit: 'PCS',
+      rate: 100.00,
+      currency: invoiceData.meta.currency || 'AED',
+      exRate: 1.00,
+      tax: 0,
     };
-    setInvoices((prev) => [duplicated, ...prev]);
-    showToast(`Duplicated as ${newId}`);
+    setInvoiceData((prev) => ({
+      ...prev,
+      items: [...prev.items, newItem]
+    }));
+    showToast('Added new invoice charge item');
   };
 
-  // Client CRUD
-  const saveClient = (clientData) => {
-    if (clients.some((c) => c.id === clientData.id)) {
-      setClients((prev) => prev.map((c) => (c.id === clientData.id ? clientData : c)));
-      showToast(`Client ${clientData.name} updated`);
-    } else {
-      setClients((prev) => [...prev, clientData]);
-      showToast(`New client ${clientData.name} added`);
-    }
+  const updateLineItem = (id, field, value) => {
+    setInvoiceData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) => {
+        if (item.id === id) {
+          return { ...item, [field]: value };
+        }
+        return item;
+      })
+    }));
   };
 
-  const deleteClient = (clientId) => {
-    setClients((prev) => prev.filter((c) => c.id !== clientId));
-    showToast('Client deleted', 'info');
+  const removeLineItem = (id) => {
+    if (invoiceData.items.length === 1) return;
+    setInvoiceData((prev) => ({
+      ...prev,
+      items: prev.items.filter((item) => item.id !== id)
+    }));
+    showToast('Removed invoice charge item', 'info');
   };
 
-  // Profile Save
-  const saveProfile = (updatedProfile) => {
-    setCompanyProfile(updatedProfile);
-    setIsProfileModalOpen(false);
-    showToast('Company profile updated successfully');
+  // Packing Items Handlers
+  const addPackingItem = () => {
+    const newItem = {
+      id: Date.now().toString(),
+      productCode: 'NEW-ITEM',
+      description: 'NEW EXPORT CARGO ITEM',
+      unitQty: 50,
+      packages: 'PALLET X 2',
+      netWeight: 500,
+      grossWeight: 550,
+      vol: 5.00,
+    };
+    setInvoiceData((prev) => ({
+      ...prev,
+      packingItems: [...(prev.packingItems || []), newItem]
+    }));
+    showToast('Added new packing list cargo item');
   };
 
-  // Modal Triggers
-  const openCreateInvoiceModal = () => {
-    setEditingInvoice(null);
-    setIsInvoiceModalOpen(true);
+  const updatePackingItem = (id, field, value) => {
+    setInvoiceData((prev) => ({
+      ...prev,
+      packingItems: (prev.packingItems || []).map((item) => {
+        if (item.id === id) {
+          return { ...item, [field]: value };
+        }
+        return item;
+      })
+    }));
   };
 
-  const openEditInvoiceModal = (invoice) => {
-    setEditingInvoice(invoice);
-    setIsInvoiceModalOpen(true);
+  const removePackingItem = (id) => {
+    if ((invoiceData.packingItems || []).length === 1) return;
+    setInvoiceData((prev) => ({
+      ...prev,
+      packingItems: (prev.packingItems || []).filter((item) => item.id !== id)
+    }));
+    showToast('Removed packing list item', 'info');
   };
 
-  const openPreviewModal = (invoice) => {
-    setSelectedInvoice(invoice);
-    setIsPreviewModalOpen(true);
+  // Reset to default sample data
+  const resetData = () => {
+    setInvoiceData(initialExportInvoice);
+    showToast('Reset to original sample data', 'info');
   };
 
-  // Reset to Sample Data
-  const resetToSampleData = () => {
-    setInvoices(initialInvoices);
-    setClients(initialClients);
-    setCompanyProfile(initialCompanyProfile);
-    showToast('Reset to sample data', 'info');
+  // Print PDF handler
+  const printPDF = () => {
+    window.print();
   };
 
   return (
     <InvoiceContext.Provider
       value={{
-        invoices,
-        clients,
-        companyProfile,
-        theme,
-        toggleTheme,
-        searchTerm,
-        setSearchTerm,
-        statusFilter,
-        setStatusFilter,
-        dateSort,
-        setDateSort,
-        isInvoiceModalOpen,
-        setIsInvoiceModalOpen,
-        editingInvoice,
-        openCreateInvoiceModal,
-        openEditInvoiceModal,
-        isPreviewModalOpen,
-        setIsPreviewModalOpen,
-        selectedInvoice,
-        openPreviewModal,
-        isClientModalOpen,
-        setIsClientModalOpen,
-        isProfileModalOpen,
-        setIsProfileModalOpen,
-        saveInvoice,
-        deleteInvoice,
-        updateInvoiceStatus,
-        duplicateInvoice,
-        saveClient,
-        deleteClient,
-        saveProfile,
-        resetToSampleData,
+        activeModule,
+        setActiveModule,
+        invoiceData,
+        updateCompany,
+        updateInvoiceMeta,
+        updatePackingMeta,
+        addLineItem,
+        updateLineItem,
+        removeLineItem,
+        addPackingItem,
+        updatePackingItem,
+        removePackingItem,
+        resetData,
+        printPDF,
         toast,
-        showToast,
+        showToast
       }}
     >
       {children}
     </InvoiceContext.Provider>
   );
-};
-
-export const useInvoices = () => {
-  const context = useContext(InvoiceContext);
-  if (!context) {
-    throw new Error('useInvoices must be used within an InvoiceProvider');
-  }
-  return context;
 };

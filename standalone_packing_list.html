@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAPROVIA Export Studio - Crystal Reports PACKING LIST (RPT_SALPKL_02.rpt)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --bg-studio: #0d1117;
+      --bg-header: #141923;
+      --bg-header-btn: #1c2333;
+      --color-brand-yellow: #f59e0b;
+      --color-blue-pill: #2563eb;
+      --paper-bg: #ffffff;
+      --paper-text: #111827;
+      --shadow-paper: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-studio);
+      color: #f3f4f6;
+      min-height: 100vh;
+      line-height: 1.4;
+    }
+
+    /* Top Navigation Studio Header */
+    .studio-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .module-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.25rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn {
+      padding: 0.45rem 1rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .tab-btn.active {
+      background: var(--color-blue-pill);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.4);
+    }
+
+    /* SAP Crystal Reports Toolbar */
+    .crystal-toolbar {
+      background-color: #1a2234;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .crystal-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      padding: 0.25rem 0.625rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .crystal-select {
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0.35rem 0.625rem;
+      border-radius: 4px;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .rpt-picker {
+      font-family: var(--font-mono);
+      color: #38bdf8;
+      font-weight: 700;
+      background: #090d16;
+    }
+
+    .crystal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.78125rem;
+      font-weight: 700;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #1e293b;
+      color: #ffffff;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .crystal-btn-csv {
+      background: #064e3b;
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    .crystal-btn-pdf {
+      background: #7c2d12;
+      border-color: #f97316;
+      color: #ffedd5;
+    }
+
+    .crystal-btn-print {
+      background: #1e3a8a;
+      border-color: #3b82f6;
+      color: #bfdbfe;
+    }
+
+    /* Crystal Parameter Drawer */
+    .crystal-param-panel {
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      padding: 1rem 1.5rem;
+      display: none;
+    }
+
+    .param-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+
+    .param-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .param-field label {
+      font-size: 0.71875rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .param-input {
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #ffffff;
+      padding: 0.4rem 0.625rem;
+      border-radius: 4px;
+      font-size: 0.78125rem;
+    }
+
+    .param-submit-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 0.8125rem;
+      cursor: pointer;
+    }
+
+    /* Document Sheet */
+    .canvas-wrapper {
+      padding: 2rem 1rem 4rem 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 65px);
+    }
+
+    .paper-sheet {
+      background: var(--paper-bg);
+      color: var(--paper-text);
+      width: 100%;
+      max-width: 900px;
+      padding: 2rem 2.25rem;
+      border-radius: 2px;
+      box-shadow: var(--shadow-paper);
+    }
+
+    .doc-company-header {
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      padding: 1rem 1.25rem;
+      border-radius: 3px;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .company-logo-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px dashed #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .export-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid #94a3b8;
+      border-radius: 2px;
+      margin-bottom: 1.25rem;
+      font-size: 0.78125rem;
+    }
+
+    .meta-column { padding: 0.75rem 0.875rem; }
+    .meta-column:first-child { border-right: 1px solid #94a3b8; }
+    .meta-row { display: flex; align-items: baseline; margin-bottom: 0.25rem; gap: 0.375rem; }
+    .meta-label { font-weight: 800; color: #0f172a; min-width: 115px; text-transform: uppercase; font-size: 0.71875rem; }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+      font-size: 0.75rem;
+    }
+
+    .items-table th {
+      border-top: 2px solid #1e293b;
+      border-bottom: 2px solid #1e293b;
+      padding: 0.5rem 0.375rem;
+      text-align: left;
+      font-weight: 900;
+      color: #0f172a;
+      text-transform: uppercase;
+      font-size: 0.71875rem;
+    }
+
+    .items-table td { padding: 0.5rem 0.375rem; border-bottom: 1px solid #e2e8f0; color: #334155; }
+
+    .section-bar-header {
+      background-color: #475569;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.71875rem;
+      text-transform: uppercase;
+      padding: 0.375rem 0.625rem;
+      border-radius: 2px;
+      margin-bottom: 0.375rem;
+    }
+
+    .footer-text-muted { font-size: 0.625rem; color: #64748b; font-weight: 600; line-height: 1.35; }
+
+    @media print {
+      body { background: #ffffff !important; }
+      .studio-header, .crystal-toolbar, .crystal-param-panel, .no-print { display: none !important; }
+      .canvas-wrapper { padding: 0 !important; }
+      .paper-sheet { box-shadow: none !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Studio Header -->
+  <header class="studio-header no-print">
+    <div class="studio-brand">
+      <div style="background: #f59e0b; color: #000; width: 26px; height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-weight: 900;">📦</div>
+      <span>TAPROVIA Export Studio</span>
+    </div>
+
+    <div class="module-tabs">
+      <a href="standalone_packing_list.html" class="tab-btn active">📦 Packing List</a>
+      <a href="standalone_export_report.html" class="tab-btn">📈 Export Report</a>
+      <a href="standalone_invoice_studio.html" class="tab-btn">📋 Invoice Module</a>
+    </div>
+
+    <div>
+      <button class="crystal-btn crystal-btn-print" onclick="window.print()">🖨️ Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- SAP Crystal Reports Navigation & Export Toolbar -->
+  <div class="crystal-toolbar no-print">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <div class="crystal-badge">💎 Crystal Reports</div>
+      <select class="crystal-select rpt-picker" onchange="window.location.href=this.value">
+        <option value="standalone_packing_list.html">RPT_SALPKL_02.rpt (Export Packing List)</option>
+        <option value="standalone_invoice_studio.html">RPT_SALINV_01.rpt (Commercial Invoice)</option>
+        <option value="standalone_export_report.html">RPT_EXPNAV_03.rpt (Export Summary Report)</option>
+      </select>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.25rem; background: #0f172a; padding: 0.25rem 0.5rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); font-size: 0.75rem;">
+        <span>Page <strong>1</strong> of 1</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 0.375rem;">
+        <span style="font-size: 0.75rem; color: #94a3b8;">Zoom:</span>
+        <select class="crystal-select" onchange="setZoom(this.value)">
+          <option value="100">100% Zoom</option>
+          <option value="75">75% Zoom</option>
+          <option value="125">125% Zoom</option>
+        </select>
+      </div>
+
+      <button class="crystal-btn" onclick="toggleParams()">⚙️ Parameters</button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <button class="crystal-btn crystal-btn-csv" onclick="exportCSV()">📊 Export CSV</button>
+      <button class="crystal-btn crystal-btn-pdf" onclick="window.print()">📄 Export PDF</button>
+    </div>
+  </div>
+
+  <!-- Crystal Parameters Drawer -->
+  <div class="crystal-param-panel no-print" id="paramDrawer">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.875rem; color: #38bdf8; font-weight: 800; font-size: 0.875rem;">
+      <span>CRYSTAL REPORT PARAMETERS</span>
+      <button onclick="toggleParams()" style="background: transparent; border: none; color: #9ca3af; cursor: pointer;">✕</button>
+    </div>
+    <form onsubmit="applyParams(event)" class="param-form">
+      <div class="param-field">
+        <label>Consignee Name:</label>
+        <input type="text" id="pConsignee" value="XYZ IMPORTS" class="param-input">
+      </div>
+      <div class="param-field">
+        <label>Destination:</label>
+        <input type="text" id="pDest" value="AUSTRALIA" class="param-input">
+      </div>
+      <div class="param-field">
+        <label>Packing List #:</label>
+        <input type="text" id="pPklNo" value="TGE-PKL-34567" class="param-input">
+      </div>
+      <div class="param-field">
+        <label>Vessel / Voyage:</label>
+        <input type="text" id="pVessel" value="MAERSK / V001S" class="param-input">
+      </div>
+      <button type="submit" class="param-submit-btn">⚡ Execute RPT</button>
+    </form>
+  </div>
+
+  <!-- Canvas Wrapper -->
+  <div class="canvas-wrapper">
+    <div class="paper-sheet" id="paperSheet" style="display: block;">
+      
+      <!-- Company Header -->
+      <div class="doc-company-header" style="justify-content: center; text-align: center;">
+        <div style="display: flex; flex-direction: column; align-items: center;">
+          <div class="company-logo-badge" style="margin: 0 0 0.375rem 0;">⚓</div>
+          <h2 style="font-size: 1.25rem; font-weight: 900; color: #0f172a; text-transform: uppercase;">TAPROVIA GLOBAL EXPORTS</h2>
+          <div style="font-size: 0.75rem; font-weight: 700; color: #0284c7; font-style: italic; margin-bottom: 0.375rem;">Sri Lanka's Premium Exporter</div>
+          <div style="font-size: 0.71875rem; color: #334155;">
+            122 GALLE ROAD, WELLABADA, BALAPITIYA, SRI LANKA<br>
+            <span style="color: #dc2626; font-weight: 700;">TEL :</span> +94 11 234 5678 | 
+            <span style="color: #dc2626; font-weight: 700;">EMAIL :</span> INFO@TAPROVIAEXPORTS.COM | 
+            <span style="color: #0284c7; font-weight: 700;">WEB :</span> WWW.TAPROVIAEXPORTS.COM
+          </div>
+        </div>
+      </div>
+
+      <h1 style="text-align: center; font-size: 1.75rem; font-weight: 900; letter-spacing: 0.08em; color: #000; margin-bottom: 1.25rem; text-transform: uppercase;">PACKING LIST</h1>
+
+      <div class="export-meta-grid">
+        <div class="meta-column">
+          <div class="meta-row" style="align-items: flex-start;">
+            <span class="meta-label">CONSIGNEE:</span>
+            <div style="flex: 1; font-weight: 700; font-size: 0.75rem;">
+              <div id="vConsignee">XYZ IMPORTS</div>
+              <div style="font-size: 0.71875rem; color: #334155;">410 QUEEN STREET, BRISBANE, QUEENSLAND, 4014, AUSTRALIA</div>
+              <div style="font-size: 0.71875rem; margin-top: 0.125rem;">TEL: +61404822536 | CONTACT: BOB JONES</div>
+            </div>
+          </div>
+          <div class="meta-row"><span class="meta-label">BUYER (IF NOT)</span><span>:</span><span style="font-weight: 700;">SAME AS CONSIGNEE</span></div>
+          <div class="meta-row"><span class="meta-label">DISPATCH METHOD</span><span>:</span><span style="font-weight: 700;">SEA</span></div>
+          <div class="meta-row"><span class="meta-label">SHIPMENT TYPE</span><span>:</span><span style="font-weight: 700;">FCL</span></div>
+          <div class="meta-row"><span class="meta-label">COUNTRY ORIGIN</span><span>:</span><span style="font-weight: 700;">SRI LANKA</span></div>
+          <div class="meta-row"><span class="meta-label">FINAL DESTINATION</span><span>:</span><span style="font-weight: 700;" id="vDest">AUSTRALIA</span></div>
+          <div class="meta-row"><span class="meta-label">REMARKS</span><span>:</span><span style="font-weight: 700;">STC : 16 PACKAGES ON 2 PALLETS</span></div>
+        </div>
+
+        <div class="meta-column">
+          <div class="meta-row"><span class="meta-label">PACKING LIST #</span><span>:</span><span style="font-weight: 800;" id="vPklNo">TGE-PKL-34567</span></div>
+          <div class="meta-row"><span class="meta-label">DATE</span><span>:</span><span>04 JUL 2026</span></div>
+          <div class="meta-row"><span class="meta-label">INVOICE #</span><span>:</span><span style="font-weight: 700;">34567</span></div>
+          <div class="meta-row"><span class="meta-label">BILL OF LADING</span><span>:</span><span style="font-weight: 700;">LONSYD123456</span></div>
+          <div class="meta-row"><span class="meta-label">BUYER REF</span><span>:</span><span style="font-weight: 700;">PO223</span></div>
+          <div class="meta-row"><span class="meta-label">VESSEL / VOYAGE</span><span>:</span><span style="font-weight: 700;" id="vVessel">MAERSK / V001S</span></div>
+          <div class="meta-row"><span class="meta-label">POL</span><span>:</span><span>COLOMBO, SRI LANKA</span></div>
+          <div class="meta-row"><span class="meta-label">DEPARTURE DATE</span><span>:</span><span>04 JUL 2026</span></div>
+          <div class="meta-row"><span class="meta-label">POD / FINAL DEST</span><span>:</span><span>SYDNEY, AUSTRALIA</span></div>
+          <div class="meta-row"><span class="meta-label">SHIPPER</span><span>:</span><span style="font-weight: 700;">TAPROVIA GLOBAL EXPORTS</span></div>
+        </div>
+      </div>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width: 18%;">PRODUCT CODE</th>
+            <th style="width: 36%;">DESCRIPTION OF GOODS</th>
+            <th style="width: 10%; text-align: center;">UNIT QTY</th>
+            <th style="width: 12%; text-align: center;">PACKAGES</th>
+            <th style="width: 12%; text-align: right;">NET WT (KG)</th>
+            <th style="width: 12%; text-align: right;">GROSS WT (KG)</th>
+            <th style="width: 10%; text-align: right;">VOL (M³)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 800; font-family: var(--font-mono);">B-STOOL</td>
+            <td style="font-weight: 700; color: #0f172a;">BAR STOOL ALUMINIUM 500 X 100 X 101</td>
+            <td style="text-align: center; font-weight: 700; font-family: var(--font-mono);">150</td>
+            <td style="text-align: center; font-weight: 700;">PALLET X 8</td>
+            <td style="text-align: right; font-weight: 700; font-family: var(--font-mono);">1,500</td>
+            <td style="text-align: right; font-weight: 800; font-family: var(--font-mono);">1,650</td>
+            <td style="text-align: right; font-weight: 700; font-family: var(--font-mono);">12</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 800; font-family: var(--font-mono);">B-TABLE</td>
+            <td style="font-weight: 700; color: #0f172a;">BAR TABLE ALUMINIUM 1000 X 600 X 41</td>
+            <td style="text-align: center; font-weight: 700; font-family: var(--font-mono);">75</td>
+            <td style="text-align: center; font-weight: 700;">PALLET X 8</td>
+            <td style="text-align: right; font-weight: 700; font-family: var(--font-mono);">1,500</td>
+            <td style="text-align: right; font-weight: 800; font-family: var(--font-mono);">1,575</td>
+            <td style="text-align: right; font-weight: 700; font-family: var(--font-mono);">15</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Totals & Spelled Out Summary -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; gap: 1rem;">
+        <div style="flex: 1; padding-top: 0.25rem;">
+          <div style="font-size: 0.8125rem; font-weight: 900; color: #0f172a; max-width: 420px; text-transform: uppercase;">
+            SIXTEEN PACKAGES / TOTAL CONSIGNMENT READY FOR SHIPMENT
+          </div>
+        </div>
+        <div style="min-width: 260px; font-size: 0.8125rem;">
+          <div style="display: flex; justify-content: space-between; padding-bottom: 0.25rem;">
+            <span style="font-weight: 800; color: #0f172a;">TOTAL UNIT QTY:</span>
+            <span style="font-family: var(--font-mono); font-weight: 800;">225</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding-bottom: 0.25rem;">
+            <span style="font-weight: 800; color: #0f172a;">TOTAL NET WEIGHT:</span>
+            <span style="font-family: var(--font-mono); font-weight: 800;">3,000 KG</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding-bottom: 0.25rem;">
+            <span style="font-weight: 800; color: #0f172a;">TOTAL GROSS WEIGHT:</span>
+            <span style="font-family: var(--font-mono); font-weight: 800;">3,225 KG</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding-top: 0.375rem; margin-top: 0.25rem; border-top: 2px solid #000; border-bottom: 3px double #000; font-weight: 900; font-size: 0.9375rem;">
+            <span>TOTAL VOLUME:</span>
+            <span style="font-family: var(--font-mono);"><u>27.00 m³</u></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Container & Packing Info -->
+      <div style="margin-bottom: 1rem;">
+        <div class="section-bar-header">CONTAINER & PACKING INFORMATION:</div>
+        <div style="font-size: 0.71875rem; color: #1e293b; padding: 0.25rem 0.5rem; line-height: 1.5;">
+          <div><strong>CONTAINER NO:</strong> MSKU7712340 | <strong>SEAL NO:</strong> SL-COL-884920 | 1 * 40FT HIGH CUBE FCL</div>
+          <div style="font-weight: 700; margin-top: 0.125rem;">PACKED IN HEAVY-DUTY EXPORT WOODEN PALLETS WITH SHRINK-WRAPPED PROTECTION</div>
+        </div>
+      </div>
+
+      <!-- Shipping Marks -->
+      <div style="margin-bottom: 1rem;">
+        <div class="section-bar-header">SHIPPING MARKS & SPECIAL INSTRUCTIONS:</div>
+        <div style="font-size: 0.71875rem; color: #1e293b; padding: 0.25rem 0.5rem; line-height: 1.5;">
+          <div><strong>MARKS: XYZ IMPORTS / BRISBANE / AUSTRALIA / MADE IN SRI LANKA / C/NO 1-16</strong></div>
+          <div style="font-weight: 700; margin-top: 0.125rem;">HANDLE WITH CARE / KEEP DRY / TEMPERATURE CONTROLLED SHIPMENT</div>
+        </div>
+      </div>
+
+      <!-- Inquiries -->
+      <div style="margin-bottom: 1.25rem;">
+        <div class="section-bar-header">FOR PACKING LIST INQUIRIES:</div>
+        <div style="font-size: 0.71875rem; color: #1e293b; padding: 0.25rem 0.5rem;">
+          <div><strong>TELEPHONE :</strong> +94 11 234 5678 | <strong>EMAIL :</strong> INFO@TAPROVIAEXPORTS.COM</div>
+        </div>
+      </div>
+
+      <!-- Terms & Signature -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 1.5rem; margin-bottom: 1.5rem; gap: 1rem;">
+        <div class="footer-text-muted" style="max-width: 480px;">
+          <div>WE HEREBY CERTIFY THAT THE GOODS SPECIFIED IN THIS PACKING LIST ARE PROPERLY PACKED, MARKED AND INSPECTED FOR EXPORT.</div>
+        </div>
+        <div style="text-align: center; min-width: 220px;">
+          <div style="border-bottom: 1.5px dotted #334155; width: 100%; margin-bottom: 0.375rem;"></div>
+          <div style="font-size: 0.75rem; font-weight: 900; color: #000; letter-spacing: 0.05em;">AUTHORISED SIGNATURE</div>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid #cbd5e1; padding-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.625rem; color: #94a3b8; font-weight: 600; font-family: var(--font-mono);">
+        <div>PRINTED BY : BHASHARA</div>
+        <div>DATE / TIME : 04 JUL 2026 / 10:47:45</div>
+        <div>© TAPROVIA EXPORT</div>
+        <div>PAGE : 1 OF 1</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function toggleParams() {
+      const el = document.getElementById('paramDrawer');
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function setZoom(val) {
+      document.getElementById('paperSheet').style.transform = `scale(${val / 100})`;
+      document.getElementById('paperSheet').style.transformOrigin = 'top center';
+    }
+
+    function applyParams(e) {
+      e.preventDefault();
+      document.getElementById('vConsignee').textContent = document.getElementById('pConsignee').value;
+      document.getElementById('vDest').textContent = document.getElementById('pDest').value;
+      document.getElementById('vPklNo').textContent = document.getElementById('pPklNo').value;
+      document.getElementById('vVessel').textContent = document.getElementById('pVessel').value;
+      toggleParams();
+    }
+
+    function exportCSV() {
+      const rows = [
+        ['CRYSTAL_REPORT', 'RPT_SALPKL_02.rpt'],
+        ['COMPANY', 'TAPROVIA GLOBAL EXPORTS'],
+        ['PACKING_LIST_NO', document.getElementById('vPklNo').textContent],
+        ['CONSIGNEE', document.getElementById('vConsignee').textContent],
+        ['DESTINATION', document.getElementById('vDest').textContent],
+        [],
+        ['PRODUCT_CODE', 'DESCRIPTION', 'UNIT_QTY', 'PACKAGES', 'NET_WT_KG', 'GROSS_WT_KG', 'VOL_CBM'],
+        ['B-STOOL', 'BAR STOOL ALUMINIUM 500 X 100 X 101', 150, 'PALLET X 8', 1500, 1650, 12],
+        ['B-TABLE', 'BAR TABLE ALUMINIUM 1000 X 600 X 41', 75, 'PALLET X 8', 1500, 1575, 15]
+      ];
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `CrystalReport_PackingList_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>

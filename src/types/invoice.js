@@ -1,79 +1,70 @@
 // Currency formatting helper
-export const formatCurrency = (amount = 0, currency = 'USD') => {
+export const formatCurrency = (amount = 0, currency = 'AED') => {
   return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: currency,
+    style: 'decimal',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
 };
 
-// Date formatting helper (YYYY-MM-DD to formatted string)
-export const formatDate = (dateString) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return dateString;
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(date);
-};
-
-// Calculate line item totals
-export const calculateLineItemSubtotal = (item) => {
+// Calculate single line item amount considering exchange rate
+export const calculateLineItemAmount = (item) => {
   const qty = Number(item.quantity) || 0;
   const rate = Number(item.rate) || 0;
-  return qty * rate;
+  const exRate = Number(item.exRate) || 1;
+  const taxRate = Number(item.tax) || 0;
+  
+  const baseAmount = qty * rate * exRate;
+  const taxAmount = (baseAmount * taxRate) / 100;
+  return baseAmount + taxAmount;
 };
 
-// Calculate full invoice financial summary
-export const calculateInvoiceTotals = (items = [], taxRate = 0, discountRate = 0, shippingFee = 0) => {
-  const subtotal = items.reduce((acc, item) => {
-    return acc + calculateLineItemSubtotal(item);
-  }, 0);
-
-  const discountAmount = (subtotal * (Number(discountRate) || 0)) / 100;
-  const taxableAmount = Math.max(0, subtotal - discountAmount);
-  const taxAmount = (taxableAmount * (Number(taxRate) || 0)) / 100;
-  const shipping = Number(shippingFee) || 0;
-  const grandTotal = taxableAmount + taxAmount + shipping;
-
-  return {
-    subtotal,
-    discountAmount,
-    taxableAmount,
-    taxAmount,
-    shipping,
-    grandTotal,
-  };
+// Calculate totals across all items
+export const calculateExportTotals = (items = []) => {
+  const totalAmount = items.reduce((sum, item) => sum + calculateLineItemAmount(item), 0);
+  const totalQty = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  return { totalAmount, totalQty };
 };
 
-// Check if an invoice is overdue
-export const isInvoiceOverdue = (dueDate, status) => {
-  if (status === 'Paid' || status === 'Draft' || status === 'Cancelled') {
-    return false;
+// Format date helper YYYY-MM-DD
+export const formatDate = (dateString) => {
+  if (!dateString) return '';
+  return dateString;
+};
+
+// Convert number to words for invoice total
+export const convertNumberToWords = (num, currency = 'AED') => {
+  if (num === 0) return `ZERO ${currency} ONLY`;
+
+  const a = [
+    '', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN',
+    'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN', 'SEVENTEEN', 'EIGHTEEN', 'NINETEEN'
+  ];
+  const b = ['', '', 'TWENTY', 'THIRTY', 'FORTY', 'FIFTY', 'SIXTY', 'SEVENTY', 'EIGHTY', 'NINETY'];
+
+  function inWords(n) {
+    if (n < 20) return a[n];
+    if (n < 100) return b[Math.floor(n / 10)] + (n % 10 ? ' ' + a[n % 10] : '');
+    if (n < 1000) return a[Math.floor(n / 100)] + ' HUNDRED' + (n % 100 ? ' AND ' + inWords(n % 100) : '');
+    if (n < 1000000) return inWords(Math.floor(n / 1000)) + ' THOUSAND' + (n % 1000 ? (n % 1000 < 100 ? ' AND ' : ' ') + inWords(n % 1000) : '');
+    if (n < 1000000000) return inWords(Math.floor(n / 1000000)) + ' MILLION' + (n % 1000000 ? ' ' + inWords(n % 1000000) : '');
+    return n.toString();
   }
-  if (!dueDate) return false;
-  const due = new Date(dueDate);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return due < today;
-};
 
-// Generate next invoice ID format INV-YYYY-XXX
-export const generateInvoiceId = (existingInvoices = []) => {
-  const year = new Date().getFullYear();
-  const count = existingInvoices.length + 1;
-  const pad = String(count).padStart(3, '0');
-  return `INV-${year}-${pad}`;
-};
+  const integerPart = Math.floor(num);
+  const decimalPart = Math.round((num - integerPart) * 100);
 
-// Status Badge Configuration
-export const STATUS_CONFIG = {
-  Paid: { label: 'Paid', color: 'emerald', bg: 'var(--bg-emerald-subtle)', text: 'var(--text-emerald)' },
-  Pending: { label: 'Pending', color: 'amber', bg: 'var(--bg-amber-subtle)', text: 'var(--text-amber)' },
-  Overdue: { label: 'Overdue', color: 'rose', bg: 'var(--bg-rose-subtle)', text: 'var(--text-rose)' },
-  Draft: { label: 'Draft', color: 'slate', bg: 'var(--bg-slate-subtle)', text: 'var(--text-slate)' },
-  Cancelled: { label: 'Cancelled', color: 'gray', bg: 'var(--bg-gray-subtle)', text: 'var(--text-gray)' },
+  let words = inWords(integerPart);
+
+  let currencyName = 'DIRHAMS';
+  if (currency === 'USD') currencyName = 'DOLLARS';
+  else if (currency === 'EUR') currencyName = 'EUROS';
+  else if (currency === 'GBP') currencyName = 'POUNDS';
+  else if (currency === 'LKR') currencyName = 'RUPEES';
+
+  if (decimalPart > 0) {
+    words += ` AND ${inWords(decimalPart)} CENTS`;
+  }
+
+  return `${words} ${currencyName} ONLY`.toUpperCase();
 };

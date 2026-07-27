@@ -1,5 +1,5 @@
 import React from 'react';
-import { useInvoices } from '../context/InvoiceContext';
+import { useInvoices } from '../context/useInvoices';
 import { CheckCircle, AlertCircle, Info } from 'lucide-react';
 
 export const Toast = () => {
@@ -24,11 +24,11 @@ export const Toast = () => {
         alignItems: 'center',
         gap: '0.75rem',
         padding: '0.875rem 1.25rem',
-        background: 'var(--bg-surface-elevated)',
-        border: '1px solid var(--border-color)',
-        borderRadius: 'var(--radius-md)',
-        boxShadow: 'var(--shadow-lg)',
-        color: 'var(--text-primary)',
+        background: '#1c2333',
+        border: '1px solid rgba(255,255,255,0.12)',
+        borderRadius: '8px',
+        boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+        color: '#ffffff',
         fontSize: '0.875rem',
         fontWeight: 600,
         animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
